@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أكاديمية مستر سبارك - الرؤية الذكية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; }
+        .spark-card { border-radius: 2.5rem; box-shadow: 0 20px 50px rgba(0,0,0,0.05); transition: all 0.3s ease; }
+        .chat-container { height: 350px; scroll-behavior: smooth; }
+        .message-anim { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .pulse-mic { animation: pulse-red 1.5s infinite; }
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0px rgba(239, 68, 68, 0.4); } 100% { box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); } }
+        .loading-dots:after { content: ' .'; animation: dots 1.5s steps(5, end) infinite; }
+        @keyframes dots { 0%, 20% { content: ' .'; } 40% { content: ' ..'; } 60% { content: ' ...'; } 80%, 100% { content: ''; } }
+        #camera-preview { transform: scaleX(-1); }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col items-center p-2 md:p-6">
+
+    <header class="text-center mb-4">
+        <div class="inline-block bg-blue-600 text-white p-2 rounded-xl shadow-lg mb-2 text-2xl">⚡</div>
+        <h1 class="text-3xl font-black text-slate-900">أكاديمية مستر سبارك</h1>
+        <p class="text-slate-500 text-sm font-bold">الرؤية الذكية: دعني أرى عالمك وأعلمك!</p>
+    </header>
+
+    <main class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left: Interaction & Camera -->
+        <div class="lg:col-span-8 space-y-4">
+            <div class="bg-white spark-card p-4 border border-slate-100 flex flex-col h-full">
+                
+                <!-- Camera Overlay / Chat -->
+                <div class="relative bg-slate-900 rounded-3xl overflow-hidden mb-4 border-4 border-white shadow-xl" style="height: 350px;">
+                    <video id="camera-preview" class="hidden w-full h-full object-cover" playsinline></video>
+                    <canvas id="camera-canvas" class="hidden"></canvas>
+                    
+                    <div id="chat-window" class="chat-container overflow-y-auto p-4 space-y-4 bg-slate-50/50">
+                        <div class="flex justify-start message-anim">
+                            <div class="bg-blue-600 text-white p-4 rounded-2xl rounded-tr-none shadow-md max-w-[80%]">
+                                <p class="font-bold">مرحباً! اضغط على الكاميرا 📷 لأرى ما بيدك، أو الميكروفون 🎤 لنتحدث! 🌟</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="cam-loading" class="hidden absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white">
+                        <div class="w-10 h-10 border-4 border-blue-400 border-t-transparent rounded-full animate-spin mb-2"></div>
+                        <p class="text-xs font-bold">مستر سبارك ينظر بتركيز...</p>
+                    </div>
+                </div>
+
+                <!-- Input Controls -->
+                <div class="flex items-center gap-2 bg-white p-2 rounded-3xl border border-slate-200 shadow-inner">
+                    <button id="mic-btn" class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white shadow-lg active:scale-95 transition-all">
+                        <span id="mic-icon" class="text-xl">🎤</span>
+                    </button>
+                    <button id="cam-btn" class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white shadow-lg active:scale-95 transition-all">
+                        <span id="cam-icon" class="text-xl">📷</span>
+                    </button>
+                    <div class="flex-grow">
+                        <p id="status-text" class="text-[10px] font-black text-slate-400 uppercase tracking-tighter">اختر وسيلة التعلم...</p>
+                        <div id="typing-indicator" class="hidden text-[10px] font-black text-blue-500 loading-dots">مستر سبارك يحلل الآن</div>
+                    </div>
+                    <select id="level-select" class="text-[10px] font-black bg-slate-100 border-none rounded-xl p-2 outline-none">
+                        <option value="beginner">مبتدئ 🌱</option>
+                        <option value="advanced">متقدم 👑</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Visual Outcome -->
+        <div class="lg:col-span-4 space-y-4">
+            <div class="bg-white spark-card p-5 border border-slate-100">
+                <h3 class="text-[10px] font-black text-slate-400 uppercase mb-3 tracking-widest text-center">الخيال البصري (AI)</h3>
+                <div id="image-box" class="aspect-square bg-slate-50 rounded-3xl flex items-center justify-center relative overflow-hidden border border-slate-100">
+                    <div id="img-loader" class="hidden z-10 flex flex-col items-center">
+                        <div class="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-2"></div>
+                        <p class="text-[10px] font-black text-blue-500 tracking-tighter">يرسم الآن...</p>
+                    </div>
+                    <img id="spark-img" class="hidden w-full h-full object-cover" alt="Visual Learning">
+                    <span id="placeholder" class="text-6xl opacity-5">🖼️</span>
+                </div>
+                
+                <div id="word-card" class="hidden mt-4 p-4 bg-blue-50 rounded-2xl border border-blue-100">
+                    <h4 id="target-word" class="text-2xl font-black text-blue-900 uppercase">WORD</h4>
+                    <p id="word-meaning" class="text-sm text-blue-600 font-bold">المعنى</p>
+                    <hr class="my-2 border-blue-200">
+                    <p id="target-sentence" class="text-xs italic text-slate-600 font-medium">...</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 text-white spark-card p-5">
+                <h3 class="text-[10px] font-black text-slate-400 uppercase mb-3 tracking-widest">بنك الكلمات</h3>
+                <div id="word-bank" class="flex flex-wrap gap-2 text-[10px] opacity-50 italic">سجل كلماتك...</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const apiKey = "";
+        let conversation = [];
+        let recognition;
+        let videoStream = null;
+        let isRecognitionActive = false;
+
+        // --- Speech Logic ---
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.lang = 'ar-SA';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onstart = () => { 
+                isRecognitionActive = true;
+                document.getElementById('mic-btn').classList.add('pulse-mic'); 
+                document.getElementById('status-text').innerText = "أنا أسمعك الآن...";
+            };
+
+            recognition.onresult = (e) => { 
+                const text = e.results[0][0].transcript;
+                addMessage(text, 'user');
+                processText(text);
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Speech recognition error", event.error);
+                isRecognitionActive = false;
+                document.getElementById('status-text').innerText = "حدث خطأ، حاول ثانية";
+            };
+
+            recognition.onend = () => { 
+                isRecognitionActive = false;
+                document.getElementById('mic-btn').classList.remove('pulse-mic'); 
+            };
+        }
+
+        document.getElementById('mic-btn').onclick = () => { 
+            if (isRecognitionActive) {
+                recognition.stop();
+                return;
+            }
+            hideCamera();
+            window.speechSynthesis.cancel();
+            
+            try {
+                recognition.start(); 
+            } catch (e) {
+                console.warn("Recognition start failed: ", e);
+            }
+        };
+
+        // --- Camera Logic ---
+        const camBtn = document.getElementById('cam-btn');
+        const video = document.getElementById('camera-preview');
+
+        camBtn.onclick = async () => {
+            if (isRecognitionActive) recognition.stop();
+            
+            if (!videoStream) {
+                try {
+                    videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                    video.srcObject = videoStream;
+                    video.onloadedmetadata = () => video.play();
+                    video.classList.remove('hidden');
+                    document.getElementById('chat-window').classList.add('hidden');
+                    document.getElementById('status-text').innerText = "وجه الكاميرا لشيء ثم اضغط 📷 مجدداً";
+                    camBtn.classList.replace('bg-green-500', 'bg-orange-500');
+                    document.getElementById('cam-icon').innerText = "📸";
+                } catch (err) { 
+                    console.error(err);
+                    alert("عذراً، لا يمكن الوصول للكاميرا"); 
+                }
+            } else {
+                captureAndAnalyze();
+            }
+        };
+
+        function hideCamera() {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+                video.classList.add('hidden');
+                document.getElementById('chat-window').classList.remove('hidden');
+                camBtn.classList.replace('bg-orange-500', 'bg-green-500');
+                document.getElementById('cam-icon').innerText = "📷";
+            }
+        }
+
+        async function captureAndAnalyze() {
+            const canvas = document.getElementById('camera-canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            const base64 = canvas.toDataURL('image/jpeg').split(',')[1];
+            
+            hideCamera();
+            document.getElementById('cam-loading').classList.remove('hidden');
+            
+            const prompt = "Look at this image. Identify the main object. Return JSON: {\"reply\": \"I see a [Object]!\", \"word\": \"Object Name\", \"meaning\": \"Arabic Meaning\", \"sentence\": \"Simple English sentence about it\", \"imagePrompt\": \"3D Pixar cartoon of: \" + sentence}";
+            
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: "image/jpeg", data: base64 } }] }],
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+                const data = await res.json();
+                const result = JSON.parse(data.candidates[0].content.parts[0].text);
+                
+                addMessage("رأيت شيئاً جديداً بالعدسة!", 'user');
+                handleAIResponse(result);
+            } catch (e) { 
+                console.error(e);
+                alert("حدث خطأ في تحليل الصورة"); 
+            }
+            finally { document.getElementById('cam-loading').classList.add('hidden'); }
+        }
+
+        // --- Core Processing ---
+        async function processText(input) {
+            document.getElementById('typing-indicator').classList.remove('hidden');
+            const level = document.getElementById('level-select').value;
+            const sys = `Teacher Mr. Spark. Context: ${level} learner. Be friendly. If spoken Arabic, provide English. Return JSON: {"reply": "...", "word": "...", "meaning": "...", "sentence": "...", "imagePrompt": "..."}`;
+            
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: conversation,
+                        systemInstruction: { parts: [{ text: sys }] },
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+                const data = await res.json();
+                handleAIResponse(JSON.parse(data.candidates[0].content.parts[0].text));
+            } catch (e) {
+                console.error(e);
+            } finally { document.getElementById('typing-indicator').classList.add('hidden'); }
+        }
+
+        function handleAIResponse(result) {
+            addMessage(result.reply, 'model');
+            updateWordCard(result);
+            generateImage(result.imagePrompt);
+            speak(result.word + ". " + result.sentence);
+        }
+
+        function addMessage(text, role) {
+            const win = document.getElementById('chat-window');
+            const div = document.createElement('div');
+            div.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'} message-anim mb-2`;
+            const color = role === 'user' ? 'bg-white border border-slate-200 text-slate-800' : 'bg-blue-600 text-white';
+            div.innerHTML = `<div class="${color} p-3 rounded-2xl shadow-sm text-xs font-bold">${text}</div>`;
+            win.appendChild(div);
+            win.scrollTop = win.scrollHeight;
+            conversation.push({ role, parts: [{ text }] });
+        }
+
+        function updateWordCard(data) {
+            document.getElementById('word-card').classList.remove('hidden');
+            document.getElementById('target-word').innerText = data.word;
+            document.getElementById('word-meaning').innerText = data.meaning;
+            document.getElementById('target-sentence').innerText = data.sentence;
+
+            const bank = document.getElementById('word-bank');
+            if(!bank.innerText.includes(data.word)) {
+                if(bank.innerText.includes('سجل')) bank.innerHTML = '';
+                bank.innerHTML += `<span class="bg-blue-800 px-2 py-1 rounded-lg mr-1 mb-1 inline-block">${data.word}</span>`;
+            }
+        }
+
+        async function generateImage(prompt) {
+            const loader = document.getElementById('img-loader');
+            const img = document.getElementById('spark-img');
+            loader.classList.remove('hidden'); img.classList.add('hidden');
+            document.getElementById('placeholder').classList.add('hidden');
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`, {
+                    method: 'POST',
+                    body: JSON.stringify({ instances: { prompt }, parameters: { sampleCount: 1 } })
+                });
+                const data = await res.json();
+                if(data.predictions?.[0]) {
+                    img.src = `data:image/png;base64,${data.predictions[0].bytesBase64Encoded}`;
+                    img.onload = () => { loader.classList.add('hidden'); img.classList.remove('hidden'); };
+                }
+            } catch (e) { loader.classList.add('hidden'); }
+        }
+
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'en-US'; 
+                utter.rate = 0.8;
+                window.speechSynthesis.speak(utter);
+            }
+        }
+    </script>
+</body>
+</html>
